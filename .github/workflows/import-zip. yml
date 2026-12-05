@@ -1,0 +1,22 @@
+name: import-zip
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: |
+          set -e
+          unzip -q trade-execution-backend.zip -d /tmp/x
+          rsync -a --exclude .git --exclude .github /tmp/x/trade-execution-backend/ ./
+          rm trade-execution-backend.zip
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Import trade execution backend"
+          git push
